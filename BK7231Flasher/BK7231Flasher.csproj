@@ -46,18 +46,39 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
-    <Reference Include="System.Buffers" />
     <Reference Include="System.Data" />
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
-    <Reference Include="System.Memory" />
     <Reference Include="System.Net" />
-    <Reference Include="System.Runtime.CompilerServices.Unsafe" />
-    <Reference Include="System.Text.Json" />
-    <Reference Include="System.Threading.Tasks.Extensions" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Configuration" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
+  </ItemGroup>
+  <!-- Windows (CI, Visual Studio): resolved from the installed framework/VS assembly folders, no restore needed. -->
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <Reference Include="System.Buffers" />
+    <Reference Include="System.Memory" />
+    <Reference Include="System.Runtime.CompilerServices.Unsafe" />
+    <Reference Include="System.Text.Json" />
+    <Reference Include="System.Threading.Tasks.Extensions" />
+  </ItemGroup>
+  <!-- Linux/macOS (dotnet build): nothing to resolve the bare references against, so restore System.Text.Json
+       from NuGet. The .NET SDK lacks Microsoft.NuGet.targets, so it never turns project.assets.json into
+       references for this legacy (non-SDK) csproj; hence the explicit HintPaths into the package cache.
+       Versions must match what System.Text.Json 8.0.5 resolves in obj/project.assets.json. -->
+  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <Reference Include="System.Text.Json"><HintPath>$(NuGetPackageRoot)system.text.json/8.0.5/lib/net462/System.Text.Json.dll</HintPath></Reference>
+    <Reference Include="System.Text.Encodings.Web"><HintPath>$(NuGetPackageRoot)system.text.encodings.web/8.0.0/lib/net462/System.Text.Encodings.Web.dll</HintPath></Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces"><HintPath>$(NuGetPackageRoot)microsoft.bcl.asyncinterfaces/8.0.0/lib/net462/Microsoft.Bcl.AsyncInterfaces.dll</HintPath></Reference>
+    <Reference Include="System.Memory"><HintPath>$(NuGetPackageRoot)system.memory/4.5.5/lib/net461/System.Memory.dll</HintPath></Reference>
+    <Reference Include="System.Buffers"><HintPath>$(NuGetPackageRoot)system.buffers/4.5.1/lib/net461/System.Buffers.dll</HintPath></Reference>
+    <Reference Include="System.Numerics.Vectors"><HintPath>$(NuGetPackageRoot)system.numerics.vectors/4.5.0/lib/net46/System.Numerics.Vectors.dll</HintPath></Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe"><HintPath>$(NuGetPackageRoot)system.runtime.compilerservices.unsafe/6.0.0/lib/net461/System.Runtime.CompilerServices.Unsafe.dll</HintPath></Reference>
+    <Reference Include="System.Threading.Tasks.Extensions"><HintPath>$(NuGetPackageRoot)system.threading.tasks.extensions/4.5.4/lib/net461/System.Threading.Tasks.Extensions.dll</HintPath></Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Flashers\MT7687Flasher.cs" />
