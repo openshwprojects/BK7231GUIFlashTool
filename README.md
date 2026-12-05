@@ -79,13 +79,27 @@ See also our [youtube channel](https://www.youtube.com/@elektrodacom) and [forum
 
 # Compiling and Running on Linux
 
-It should be possible to compile and run this tool on Linux by using [Mono](https://www.mono-project.com/). Mono is an open-source implementation of the .NET Framework which is also sponsored by Microsoft.
+The tool targets .NET Framework 4.7.2. On Linux you build it with the [.NET SDK](https://dotnet.microsoft.com/download) and run it with [Mono](https://www.mono-project.com/), an open-source implementation of the .NET Framework.
 
-Once it's installed, you can compile this software by executing `msbuild` on the project directory. To execute the program, you can simply execute the following command:
+Install both, then build from the repository root:
 
-`mono BK7231Flasher/bin/debug/BK7231Flasher.exe`
+```
+dotnet build BK7231Flasher/BK7231Flasher.csproj
+```
 
-Alternatively, you can use prebuilt release binary.
+The build downloads the .NET Framework reference assemblies (`Microsoft.NETFramework.ReferenceAssemblies`) and `System.Text.Json` from NuGet, so you don't need the Windows targeting pack. The required DLLs are copied next to the executable.
+
+Run it with:
+
+```
+mono BK7231Flasher/bin/Debug/BK7231Flasher.exe
+```
+
+Notes:
+- The Linux-only package references live in an `ItemGroup` with `Condition="'$(OS)' != 'Windows_NT'"` in `BK7231Flasher.csproj`. Windows builds (Visual Studio, CI) don't use them.
+- The project is an old-style (non-SDK) csproj, and `dotnet build` doesn't turn NuGet packages into compiler references for those. That's why the csproj references the DLLs by explicit `HintPath`s into `~/.nuget/packages`. If you bump `System.Text.Json`, update those paths to match the versions in `obj/project.assets.json`.
+
+Alternatively, you can use a prebuilt release binary.
 
 # ALi M3801 UART (Opticum N2 / Maciej bootloader)
 
