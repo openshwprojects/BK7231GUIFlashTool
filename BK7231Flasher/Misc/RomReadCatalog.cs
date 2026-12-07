@@ -92,7 +92,7 @@ namespace BK7231Flasher
         const string BekenEfuseBackend = "register R/W";
         const string BekenSctrlEfuseController = "SCTRL 0x00800074/0x00800078";
         const string FourByteBekenEfuseSpace = "eFuse bytes 0x00..0x03";
-        const string Bk7258EfuseController = "EFUSE CTRL/OPTR 0x54880010/0x54880014";
+        const string Bk7236EfuseController = "EFUSE CTRL/OPTR 0x54880010/0x54880014";
         const string Bk7239NEfuseController = "OTP1 eFuse field 0x5B10043C";
         const int FourByteBekenEfuseSize = 0x04;
         const string BekenOtpApbAhbSpace = "combined output: OTP1 APB 0x400 + OTP2 AHB 0xC00";
@@ -169,8 +169,10 @@ namespace BK7231Flasher
             new RomReadTarget(BKType.BK7231M, RomReadKind.Efuse, "eFuse", 0x00000000, 0x20, 115200, CommonSerialBauds, BekenEfuseSpace, BekenEfuseBackend, BekenSctrlEfuseController),
             new RomReadTarget(BKType.BK7231N, RomReadKind.Rom, "ROM", 0x00000000, 0x4000, 115200, CommonSerialBauds, BekenRomSpace, BekenReadRegBackend, BekenRomController),
             new RomReadTarget(BKType.BK7231N, RomReadKind.Efuse, "eFuse", 0x00000000, 0x20, 115200, CommonSerialBauds, BekenEfuseSpace, BekenEfuseBackend, BekenSctrlEfuseController),
-            // BK7236 production Boot ROM maps to 0x061F0000; its non-secure alias is untested on hardware.
-            new RomReadTarget(BKType.BK7236, RomReadKind.Rom, "ROM", 0x161F0000, 0x10000, 115200, CommonSerialBauds, BekenNonSecureRomSpace, BekenReadRegBackend, BekenRomController),
+            // BK7236 and BK7258 share the non-secure ROM and OTP/eFuse controller layout.
+            new RomReadTarget(BKType.BK7236, RomReadKind.Rom, "ROM", 0x16000000, 0x10000, 115200, CommonSerialBauds, BekenNonSecureRomSpace, BekenReadRegBackend, BekenRomController),
+            new RomReadTarget(BKType.BK7236, RomReadKind.Efuse, "eFuse", 0x00000000, FourByteBekenEfuseSize, 115200, CommonSerialBauds, FourByteBekenEfuseSpace, BekenEfuseBackend, Bk7236EfuseController),
+            new RomReadTarget(BKType.BK7236, RomReadKind.Otp, "OTP", 0x00000000, BekenOtp1ApbDataSize + BekenOtp2AhbDataSize, 115200, CommonSerialBauds, BekenOtpApbAhbSpace, BekenReadRegBackend, BekenOtpApbAhbWindows, outputSlices: BekenOtpApbAhbSlices),
             new RomReadTarget(BKType.BK7239N, RomReadKind.Rom, "ROM", 0x16000000, 0x10000, 115200, CommonSerialBauds, BekenNonSecureRomSpace, BekenReadRegBackend, BekenRomController),
             new RomReadTarget(BKType.BK7239N, RomReadKind.Efuse, "eFuse", 0x00000000, FourByteBekenEfuseSize, 115200, CommonSerialBauds, FourByteBekenEfuseSpace, BekenReadRegBackend, Bk7239NEfuseController),
             new RomReadTarget(BKType.BK7239N, RomReadKind.Otp, "OTP", 0x00000000, BekenOtp1ApbDataSize + BekenOtp2AhbDataSize, 115200, CommonSerialBauds, BekenOtpApbAhbSpace, BekenReadRegBackend, BekenOtpApbAhbWindows, outputSlices: BekenOtpApbAhbSlices),
@@ -182,7 +184,7 @@ namespace BK7231Flasher
             // BK7258 download mode filters the secure ROM alias at 0x06000000.
             // The non-secure alias at 0x16000000 maps to the same physical ROM.
             new RomReadTarget(BKType.BK7258, RomReadKind.Rom, "ROM", 0x16000000, 0x10000, 115200, CommonSerialBauds, BekenNonSecureRomSpace, BekenReadRegBackend, BekenRomController),
-            new RomReadTarget(BKType.BK7258, RomReadKind.Efuse, "eFuse", 0x00000000, FourByteBekenEfuseSize, 115200, CommonSerialBauds, FourByteBekenEfuseSpace, BekenEfuseBackend, Bk7258EfuseController),
+            new RomReadTarget(BKType.BK7258, RomReadKind.Efuse, "eFuse", 0x00000000, FourByteBekenEfuseSize, 115200, CommonSerialBauds, FourByteBekenEfuseSpace, BekenEfuseBackend, Bk7236EfuseController),
             new RomReadTarget(BKType.BK7258, RomReadKind.Otp, "OTP", 0x00000000, BekenOtp1ApbDataSize + BekenOtp2AhbDataSize, 115200, CommonSerialBauds, BekenOtpApbAhbSpace, BekenReadRegBackend, BekenOtpApbAhbWindows, outputSlices: BekenOtpApbAhbSlices),
             new RomReadTarget(BKType.W800, RomReadKind.Rom, "Mask ROM", 0x00000000, 0x5000, 921600, CommonSerialBauds, CommonRomMemory, GCD(BKType.W800, CRR), CommonStubRomController),
             new RomReadTarget(BKType.W800, RomReadKind.Otp, "Flash OTP", 0x00000000, -1, 115200, CommonSerialBauds, LnFlashOtpSpace + " (Unused)", GCD(BKType.W800, CRO), RdaOtpController),

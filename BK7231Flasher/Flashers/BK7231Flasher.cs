@@ -48,13 +48,13 @@ namespace BK7231Flasher
         const int FOUR_BYTE_BEKEN_EFUSE_SIZE = 0x04;
         const int SCTRL_EFUSE_CTRL = 0x00800074;
         const int SCTRL_EFUSE_OPTR = 0x00800078;
-        const int BK7258_SYS_DEVICE_CLK_ENABLE = 0x54010030;
-        const int BK7258_SYS_POWER_SLEEP_WAKEUP = 0x54010040;
-        const int BK7258_EFUSE_CLOCK_ENABLE = 1 << 7;
-        const int BK7258_OTP_CLOCK_ENABLE = 1 << 15;
-        const int BK7258_OTP_POWER_DOWN = 1 << 3;
-        const int BK7258_EFUSE_CTRL = 0x54880010;
-        const int BK7258_EFUSE_OPTR = 0x54880014;
+        const int BK7236_SYS_DEVICE_CLK_ENABLE = 0x54010030;
+        const int BK7236_SYS_POWER_SLEEP_WAKEUP = 0x54010040;
+        const int BK7236_EFUSE_CLOCK_ENABLE = 1 << 7;
+        const int BK7236_OTP_CLOCK_ENABLE = 1 << 15;
+        const int BK7236_OTP_POWER_DOWN = 1 << 3;
+        const int BK7236_EFUSE_CTRL = 0x54880010;
+        const int BK7236_EFUSE_OPTR = 0x54880014;
         const int BK7239N_EFUSE_DATA_BASE = 0x5B10043C;
         const int BEKEN_OTP1_APB_DATA_BASE = 0x5B100400;
         const int BEKEN_OTP1_APB_DATA_SIZE = 0x400;
@@ -1830,6 +1830,11 @@ namespace BK7231Flasher
             }
         }
 
+        bool usesBk7236OtpEfuseLayout()
+        {
+            return chipType == BKType.BK7236 || chipType == BKType.BK7258;
+        }
+
         byte[] ReadBekenRom(int offset, int length)
         {
             if ((offset % 4) != 0 || (length % 4) != 0)
@@ -1874,7 +1879,7 @@ namespace BK7231Flasher
             {
                 return ReadBekenOtpData(offset, length, true);
             }
-            int efuseSize = chipType == BKType.BK7238 || chipType == BKType.BK7252N || chipType == BKType.BK7258
+            int efuseSize = chipType == BKType.BK7238 || chipType == BKType.BK7252N || usesBk7236OtpEfuseLayout()
                 ? FOUR_BYTE_BEKEN_EFUSE_SIZE : BEKEN_EFUSE_SIZE;
             if (offset < 0 || length <= 0 || offset + length > efuseSize)
             {
@@ -1883,9 +1888,9 @@ namespace BK7231Flasher
             logger.setState("Reading eFuse...", Color.Transparent);
             logger.setProgress(0, length);
             addLog("Reading " + chipType + " eFuse from " + formatHex(offset) + ", length " + formatHex(length) + Environment.NewLine);
-            if (chipType == BKType.BK7258)
+            if (usesBk7236OtpEfuseLayout())
             {
-                return ReadBK7258Efuse(offset, length);
+                return ReadBk7236FamilyEfuse(offset, length);
             }
             byte[] result = new byte[length];
             int efuseCtrl = SCTRL_EFUSE_CTRL;
@@ -1904,13 +1909,13 @@ namespace BK7231Flasher
             return result;
         }
 
-        byte[] ReadBK7258Efuse(int offset, int length)
+        byte[] ReadBk7236FamilyEfuse(int offset, int length)
         {
-            int originalClock = ReadFlashRegRequiredInt(BK7258_SYS_DEVICE_CLK_ENABLE, "BK7258 SYS clock enable");
-            bool bClockChanged = (originalClock & BK7258_EFUSE_CLOCK_ENABLE) == 0;
-            if (bClockChanged && WriteFlashReg(BK7258_SYS_DEVICE_CLK_ENABLE, originalClock | BK7258_EFUSE_CLOCK_ENABLE) == false)
+            int originalClock = ReadFlashRegRequiredInt(BK7236_SYS_DEVICE_CLK_ENABLE, chipType + " SYS clock enable");
+            bool bClockChanged = (originalClock & BK7236_EFUSE_CLOCK_ENABLE) == 0;
+            if (bClockChanged && WriteFlashReg(BK7236_SYS_DEVICE_CLK_ENABLE, originalClock | BK7236_EFUSE_CLOCK_ENABLE) == false)
             {
-                throw new IOException("BK7258 eFuse clock enable failed.");
+                throw new IOException(chipType + " eFuse clock enable failed.");
             }
 
             try
@@ -1923,7 +1928,7 @@ namespace BK7231Flasher
                         logger.setState("eFuse read cancelled.", Color.Yellow);
                         return null;
                     }
-                    result[ofs] = ReadBK7258EfuseByte(offset + ofs);
+                    result[ofs] = ReadBk7236FamilyEfuseByte(offset + ofs);
                     logger.setProgress(ofs + 1, length);
                 }
                 logger.setState("eFuse read success!", Color.Green);
@@ -1931,21 +1936,21 @@ namespace BK7231Flasher
             }
             finally
             {
-                WriteFlashReg(BK7258_EFUSE_CTRL, 0);
+                WriteFlashReg(BK7236_EFUSE_CTRL, 0);
                 if (bClockChanged)
                 {
-                    WriteFlashReg(BK7258_SYS_DEVICE_CLK_ENABLE, originalClock);
+                    WriteFlashReg(BK7236_SYS_DEVICE_CLK_ENABLE, originalClock);
                 }
             }
         }
 
-        byte ReadBK7258EfuseByte(int addr)
+        byte ReadBk7236FamilyEfuseByte(int addr)
         {
             // Read direction only: DIR, write data and VDD2.5 remain clear.
             int command = ((addr & 0x1F) << 8) | 1;
-            if (WriteFlashReg(BK7258_EFUSE_CTRL, command) == false)
+            if (WriteFlashReg(BK7236_EFUSE_CTRL, command) == false)
             {
-                throw new IOException("BK7258 eFuse control write failed at byte " + addr);
+                throw new IOException(chipType + " eFuse control write failed at byte " + addr);
             }
 
             Stopwatch waitTimer = Stopwatch.StartNew();
@@ -1958,15 +1963,15 @@ namespace BK7231Flasher
                 }
                 if (waitTimer.ElapsedMilliseconds > 1000)
                 {
-                    throw new TimeoutException("BK7258 eFuse read timed out at byte " + addr);
+                    throw new TimeoutException(chipType + " eFuse read timed out at byte " + addr);
                 }
-                control = ReadFlashRegRequiredInt(BK7258_EFUSE_CTRL, "BK7258 eFuse control");
+                control = ReadFlashRegRequiredInt(BK7236_EFUSE_CTRL, chipType + " eFuse control");
             } while ((control & 1) != 0);
 
-            int operationResult = ReadFlashRegRequiredInt(BK7258_EFUSE_OPTR, "BK7258 eFuse result");
+            int operationResult = ReadFlashRegRequiredInt(BK7236_EFUSE_OPTR, chipType + " eFuse result");
             if ((operationResult & 0x100) == 0)
             {
-                throw new IOException("BK7258 eFuse byte " + addr + " was not marked valid: " + formatHex(operationResult));
+                throw new IOException(chipType + " eFuse byte " + addr + " was not marked valid: " + formatHex(operationResult));
             }
             return (byte)(operationResult & 0xFF);
         }
@@ -1981,7 +1986,7 @@ namespace BK7231Flasher
                     throw new InvalidOperationException(chipType + " eFuse read range is out of bounds.");
                 }
             }
-            else if ((chipType != BKType.BK7239N && chipType != BKType.BK7258) || offset != 0 || length != expectedLength)
+            else if ((chipType != BKType.BK7239N && !usesBk7236OtpEfuseLayout()) || offset != 0 || length != expectedLength)
             {
                 throw new InvalidOperationException(chipType + " OTP read must include the complete OTP1 and OTP2 windows.");
             }
@@ -2003,23 +2008,23 @@ namespace BK7231Flasher
             bool bClockChanged = false;
             int originalPower = 0;
             bool bPowerChanged = false;
-            if (chipType == BKType.BK7258)
+            if (usesBk7236OtpEfuseLayout())
             {
-                originalClock = ReadFlashRegRequiredInt(BK7258_SYS_DEVICE_CLK_ENABLE, "BK7258 SYS clock enable");
-                originalPower = ReadFlashRegRequiredInt(BK7258_SYS_POWER_SLEEP_WAKEUP, "BK7258 SYS power control");
-                bClockChanged = (originalClock & BK7258_OTP_CLOCK_ENABLE) == 0;
-                bPowerChanged = (originalPower & BK7258_OTP_POWER_DOWN) != 0;
-                if (bClockChanged && WriteFlashReg(BK7258_SYS_DEVICE_CLK_ENABLE, originalClock | BK7258_OTP_CLOCK_ENABLE) == false)
+                originalClock = ReadFlashRegRequiredInt(BK7236_SYS_DEVICE_CLK_ENABLE, chipType + " SYS clock enable");
+                originalPower = ReadFlashRegRequiredInt(BK7236_SYS_POWER_SLEEP_WAKEUP, chipType + " SYS power control");
+                bClockChanged = (originalClock & BK7236_OTP_CLOCK_ENABLE) == 0;
+                bPowerChanged = (originalPower & BK7236_OTP_POWER_DOWN) != 0;
+                if (bClockChanged && WriteFlashReg(BK7236_SYS_DEVICE_CLK_ENABLE, originalClock | BK7236_OTP_CLOCK_ENABLE) == false)
                 {
-                    throw new IOException("BK7258 OTP clock enable failed.");
+                    throw new IOException(chipType + " OTP clock enable failed.");
                 }
-                if (bPowerChanged && WriteFlashReg(BK7258_SYS_POWER_SLEEP_WAKEUP, originalPower & ~BK7258_OTP_POWER_DOWN) == false)
+                if (bPowerChanged && WriteFlashReg(BK7236_SYS_POWER_SLEEP_WAKEUP, originalPower & ~BK7236_OTP_POWER_DOWN) == false)
                 {
                     if (bClockChanged)
                     {
-                        WriteFlashReg(BK7258_SYS_DEVICE_CLK_ENABLE, originalClock);
+                        WriteFlashReg(BK7236_SYS_DEVICE_CLK_ENABLE, originalClock);
                     }
-                    throw new IOException("BK7258 OTP power enable failed.");
+                    throw new IOException(chipType + " OTP power enable failed.");
                 }
             }
 
@@ -2054,11 +2059,11 @@ namespace BK7231Flasher
             {
                 if (bPowerChanged)
                 {
-                    WriteFlashReg(BK7258_SYS_POWER_SLEEP_WAKEUP, originalPower);
+                    WriteFlashReg(BK7236_SYS_POWER_SLEEP_WAKEUP, originalPower);
                 }
                 if (bClockChanged)
                 {
-                    WriteFlashReg(BK7258_SYS_DEVICE_CLK_ENABLE, originalClock);
+                    WriteFlashReg(BK7236_SYS_DEVICE_CLK_ENABLE, originalClock);
                 }
             }
         }
