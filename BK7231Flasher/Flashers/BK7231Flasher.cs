@@ -2725,6 +2725,37 @@ namespace BK7231Flasher
             return length == DEFAULT_FLASH_SIZE || length == BK7252_MAX_FLASH_SIZE;
         }
 
+        static bool IsLegacyFullBackupLength(BKType chipType, int length)
+        {
+            return ((chipType == BKType.BK7231T || chipType == BKType.BK7231U)
+                    && length == DEFAULT_FLASH_SIZE)
+                || (chipType == BKType.BK7252 && IsBK7252UFullBackupLength(length));
+        }
+
+        static bool ShouldSkipBootloader(BKType chipType, string sourceFileName, int length,
+            bool customWriteMode, bool overwriteBootloader)
+        {
+            if (customWriteMode)
+            {
+                return false;
+            }
+            bool hasQioMarker = FileNameHasQioMarker(sourceFileName);
+            if (chipType == BKType.BK7231N || chipType == BKType.BK7231M)
+            {
+                return hasQioMarker && !overwriteBootloader;
+            }
+            return (chipType == BKType.BK7231T || chipType == BKType.BK7231U
+                    || chipType == BKType.BK7252)
+                && (hasQioMarker || IsLegacyFullBackupLength(chipType, length));
+        }
+
+        static byte[] CopyAfterBootloader(byte[] data, int sourceOffset)
+        {
+            byte[] result = new byte[data.Length - sourceOffset];
+            Array.Copy(data, sourceOffset, result, 0, result.Length);
+            return result;
+        }
+
         bool doReadAndWriteInternal(int startSector, int sectors, string sourceFileName, WriteMode rwMode)
         {
             if (rwMode == WriteMode.ReadAndWrite)
@@ -2787,29 +2818,11 @@ namespace BK7231Flasher
                     return false;
                 }
                 addSuccess("Loaded " + data.Length + " bytes from " + sourceFileName + "..." + Environment.NewLine);
-                bool bSkipBootloader = false;
-                bool bHasQioMarker = FileNameHasQioMarker(sourceFileName);
-                if (!bCustomWriteMode && (bHasQioMarker
-                    || (chipType == BKType.BK7252 && IsBK7252UFullBackupLength(data.Length))))
+                bool bFullBackupLength = IsLegacyFullBackupLength(chipType, data.Length);
+                if (ShouldSkipBootloader(chipType, sourceFileName, data.Length,
+                    bCustomWriteMode, bOverwriteBootloader))
                 {
-                    if(bOverwriteBootloader == false && (chipType == BKType.BK7231N || chipType == BKType.BK7231M))
-                    {
-                        startSector = BK7231Flasher.BOOTLOADER_SIZE;
-                        bSkipBootloader = true;
-                    }
-                    if(this.chipType == BKType.BK7231T || chipType == BKType.BK7231U)
-                    {
-                        startSector = BK7231Flasher.BOOTLOADER_SIZE;
-                        bSkipBootloader = true;
-                    }
-                    if (this.chipType == BKType.BK7252)
-                    {
-                        startSector = BK7231Flasher.BOOTLOADER_SIZE;
-                        bSkipBootloader = true;
-                    }
-                }
-                if (bSkipBootloader && startSector == BK7231Flasher.BOOTLOADER_SIZE)
-                {
+                    startSector = BK7231Flasher.BOOTLOADER_SIZE;
                     // Skip the bootloader in full-image/QIO writes for bootloader-protected chips.
                     if (data.Length <= startSector)
                     {
@@ -2819,10 +2832,12 @@ namespace BK7231Flasher
                         return false;
                     }
 
-                    int length = data.Length - startSector;
-                    byte[] newData = new byte[length];
-                    Array.Copy(data, startSector, newData, 0, length);
-                    data = newData;
+                    data = CopyAfterBootloader(data, startSector);
+                    string recognition = bFullBackupLength
+                        ? (FileNameHasQioMarker(sourceFileName) ? "file size and _QIO_ filename" : "file size")
+                        : "_QIO_ filename";
+                    addLog("Full image recognized by " + recognition
+                        + "." + Environment.NewLine);
                     addWarning("Writing full image from " + formatHex(startSector) + " and skipping protected bootloader..." + Environment.NewLine);
                     addWarning("... so bootloader will not be overwritten!" + Environment.NewLine);
                 }
