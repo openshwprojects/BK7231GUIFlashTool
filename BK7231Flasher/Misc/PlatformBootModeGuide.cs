@@ -33,6 +33,7 @@ namespace BK7231Flasher
             { BKType.ESP8266, "" },
             { BKType.ECR6600, GetEcr6600Instructions() },
             { BKType.GD32VW553, GetGd32vw553Instructions() },
+            { BKType.MT7687, GetMt7687Instructions() },
             { BKType.OPL1000A2, GetOplInstructions() },
             { BKType.RTL8710B, GetRtlUartDownloadInstructions("RTL8710B", "PA29", "PA30") },
             { BKType.RTL8720D, GetRtlUartDownloadInstructions("RTL8720D", "PB1", "PB0") },
@@ -151,6 +152,17 @@ namespace BK7231Flasher
                 "- PB1 / BOOT1 -> GND if the target does not already hold BOOT1 low" + System.Environment.NewLine +
                 GetPowerAndGroundInstructions() + System.Environment.NewLine +
                 "With BOOT0 held high, reset the chip with RST/NRST or power-cycle the 3.3 V supply. Once the target is in UART download mode, start the read.";
+        }
+
+        static string GetMt7687Instructions()
+        {
+            return "Connect the MT7687/MT7697 UART flashing port to a 3.3 V USB-to-TTL serial adapter:" + System.Environment.NewLine +
+                "- Adapter RX -> MT7687/MT7697 TX (GPIO3)" + System.Environment.NewLine +
+                "- Adapter TX -> MT7687/MT7697 RX (GPIO2)" + System.Environment.NewLine +
+                "- Adapter GND -> target GND" + System.Environment.NewLine +
+                "- GPIO37 -> 3.3 V (temporary pull-up)" + System.Environment.NewLine +
+                GetPowerAndGroundInstructions() + System.Environment.NewLine +
+                "With GPIO37 pulled high, reset the chip by briefly pulling RST (SYSRST_B) low and releasing it, or by power-cycling the 3.3 V supply. Wait about one second, remove the GPIO37 pull-up, then start the operation. To boot normally, reset again without the pull-up.";
         }
 
         static string GetRda5981Instructions()
