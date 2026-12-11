@@ -16,10 +16,9 @@ namespace BK7231Flasher
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             Thread.CurrentThread.CurrentUICulture = CultureInfo.InvariantCulture;
 
-            // Dependency DLL version mismatches (System.Text.Json & friends) are handled by the
-            // binding redirects in BK7231Flasher.exe.config, generated at build time
-            // (AutoGenerateBindingRedirects in the .csproj). Do not load assemblies from raw bytes
-            // here: Assembly.Load(byte[]) is a classic malware-loader pattern and triggers AV/AMSI.
+            // Dependencies are resolved via BK7231Flasher.deps.json (generated at build time);
+            // .NET has no binding redirects. Do not load assemblies from raw bytes here:
+            // Assembly.Load(byte[]) is a classic malware-loader pattern and triggers AV/AMSI.
 
             // If command-line arguments are provided, run in CLI mode
             if (CommandLineRunner.ShouldRunCli(args))

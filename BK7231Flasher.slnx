@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/ali/">
+    <Project Path="tests/ali/ALIM3801SelfTests.csproj" />
+  </Folder>
+  <Project Path="BK7231Flasher/BK7231Flasher.csproj" />
+</Solution>

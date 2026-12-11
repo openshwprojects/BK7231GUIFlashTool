@@ -1,276 +1,26 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="$(MSBuildThisFileDirectory)..\props\BK7231Flasher.props" />
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{39F45A2F-E298-4073-8E84-A95924A43363}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <RootNamespace>BK7231Flasher</RootNamespace>
-    <AssemblyName>BK7231Flasher</AssemblyName>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <Deterministic>false</Deterministic>
-    <TargetFrameworkProfile />
-    <LangVersion>8.0</LangVersion>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <NoWarn>CS0168, CS0162, CS0649</NoWarn>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
-  <PropertyGroup>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <ApplicationIcon>bk_icon.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);CS0168;CS0162;CS0649</NoWarn>
   </PropertyGroup>
-  <PropertyGroup>
-    <StartupObject />
-  </PropertyGroup>
-  <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.Buffers" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Deployment" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Memory" />
-    <Reference Include="System.Net" />
-    <Reference Include="System.Runtime.CompilerServices.Unsafe" />
-    <Reference Include="System.Text.Json" />
-    <Reference Include="System.Threading.Tasks.Extensions" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
-    <Reference Include="System.Configuration" />
+
+    <ItemGroup>
+    <PackageReference Include="System.IO.Ports" Version="11.0.0" />
   </ItemGroup>
+
   <ItemGroup>
-    <Compile Include="Flashers\MT7687Flasher.cs" />
-    <Compile Include="Flashers\ECRBaseFlasher.cs" />
-    <Compile Include="Flashers\OPLFlasher.cs" />
-    <Compile Include="Flashers\RTLNFlasher.cs" />
-    <Compile Include="Flashers\GD32VW553Flasher.cs" />
-    <Compile Include="Misc\BL602FlashList.cs" />
-    <Compile Include="Misc\BL602Utils.cs" />
-    <Compile Include="Utils\Beken_Crypto.cs" />
-    <Compile Include="FormMain.Decryption.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Flashers\RDAFlasher.cs" />
-    <Compile Include="Flashers\XRBaseFlasher.cs" />
-    <Compile Include="Flashers\XRRomFlasherBase.cs" />
-    <Compile Include="Flashers\XR806Flasher.cs" />
-    <Compile Include="Flashers\XR809Flasher.cs" />
-    <Compile Include="Flashers\XR872Flasher.cs" />
-    <Compile Include="Flashers\ESPFlasher.cs" />
-    <Compile Include="Utils\Xmodem.cs" />
-    <Compile Include="Flashers\W600Flasher.cs" />
-    <Compile Include="Flashers\W800Flasher.cs" />
-    <Compile Include="Flashers\ECR6600Flasher.cs" />
-    <Compile Include="Flashers\BaseFlasher.cs" />
-    <Compile Include="Flashers\ALIM3801Protocol.cs" />
-    <Compile Include="Flashers\ALIM3801Flasher.cs" />
-    <Compile Include="Flashers\FlasherFactory.cs" />
-    <Compile Include="Flashers\IRomReadFlasher.cs" />
-    <Compile Include="Flashers\BKChipIdentity.cs" />
-    <Compile Include="Helpers\BitUtils.cs" />
-    <Compile Include="Flashers\BK7231Flasher.cs" />
-    <Compile Include="Misc\BKFlashList.cs" />
-    <Compile Include="Misc\SPIFlashInfoList.cs" />
-    <Compile Include="Flashers\RTL8196CFlasher.cs" />
-    <Compile Include="Flashers\RTLZ2Flasher.cs" />
-    <Compile Include="Flashers\BL602Flasher.cs" />
-    <Compile Include="Flashers\TR6260Flasher.cs" />
-    <Compile Include="Utils\CH341DEV.cs" />
-    <Compile Include="Helpers\Colors.cs" />
-    <Compile Include="Misc\ConfigBase.cs" />
-    <Compile Include="Misc\FlashPlatformCatalog.cs" />
-    <Compile Include="Misc\PlatformBootModeGuide.cs" />
-    <Compile Include="Misc\RomReadCatalog.cs" />
-    <Compile Include="Utils\CRC.cs" />
-    <Compile Include="Utils\EasyFlash.cs" />
-    <Compile Include="Helpers\FLoaders.cs" />
-    <Compile Include="FormDownloader.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormDownloader.Designer.cs">
-      <DependentUpon>FormDownloader.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormExtractedConfig.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormExtractedConfig.Designer.cs">
-      <DependentUpon>FormExtractedConfig.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormMain.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormMain.Designer.cs">
-      <DependentUpon>FormMain.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormMain_Net_Scanner.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormMain_Net_SingleDevice.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormMain_TuyaConfigExtractor.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormMain_BL602IoExtractor.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormOBKConfig.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormOBKConfig.Designer.cs">
-      <DependentUpon>FormOBKConfig.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormPin.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormPin.Designer.cs">
-      <DependentUpon>FormPin.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormCustom.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormCustom.Designer.cs">
-      <DependentUpon>FormCustom.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormPrompt.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormPrompt.Designer.cs">
-      <DependentUpon>FormPrompt.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Helpers\ConsoleLogListener.cs" />
-    <Compile Include="Helpers\ILogListener.cs" />
-    <Compile Include="Flashers\LN882HFlasher.cs" />
-    <Compile Include="Utils\MiscUtils.cs" />
-    <Compile Include="Helpers\ModifyProgressBarColor.cs" />
-    <Compile Include="Misc\MySettings.cs" />
-    <Compile Include="Misc\OBKConfig.cs" />
-    <Compile Include="Misc\OBKDeviceAPI.cs" />
-    <Compile Include="Misc\OBKFlags.cs" />
-    <Compile Include="Misc\OBKFlashLayout.cs" />
-    <Compile Include="Misc\OBKMassBackup.cs" />
-    <Compile Include="Misc\OBKRoles.cs" />
-    <Compile Include="Misc\OBKScanner.cs" />
-    <Compile Include="CommandLineRunner.cs" />
-    <Compile Include="Program.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Helpers\Rand.cs" />
-    <Compile Include="Flashers\SPIFlasher.cs" />
-    <Compile Include="Flashers\SPIFlasher_Beken.cs" />
-    <Compile Include="Utils\BL602IoAnalyzer.cs" />
-    <Compile Include="Utils\TuyaConfig.cs" />
-    <Compile Include="Utils\RFPartitionUtil.cs" />
-    <Compile Include="Helpers\RichTextUtil.cs" />
-    <Compile Include="Misc\TuyaModules.cs" />
-    <EmbeddedResource Include="FormDownloader.resx">
-      <DependentUpon>FormDownloader.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormExtractedConfig.resx">
-      <DependentUpon>FormExtractedConfig.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormMain.resx">
-      <DependentUpon>FormMain.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormOBKConfig.resx">
-      <DependentUpon>FormOBKConfig.cs</DependentUpon>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormPin.resx">
-      <DependentUpon>FormPin.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormCustom.resx">
-      <DependentUpon>FormCustom.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormPrompt.resx">
-      <DependentUpon>FormPrompt.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-    </Compile>
-    <None Include="app.config" />
-    <EmbeddedResource Include="Floaders\BK7231N_1_0_1.bin" />
-    <EmbeddedResource Include="Floaders\BK7231N_1_0_13.bin" />
-    <EmbeddedResource Include="Floaders\BL602Floader_40m.bin" />
-    <EmbeddedResource Include="Floaders\BL602_Boot.bin" />
-    <EmbeddedResource Include="Floaders\BL602_Dts.bin" />
-    <EmbeddedResource Include="Floaders\TR6260_Boot.bin" />
-    <EmbeddedResource Include="Floaders\TR6260_Partition.bin" />
-    <EmbeddedResource Include="Floaders\BL702Floader_32m.bin" />
-    <EmbeddedResource Include="Floaders\W800_Stub.bin" />
-    <EmbeddedResource Include="Floaders\XR809_Stub.bin" />
-    <EmbeddedResource Include="Floaders\ESP32_Stub.json" />
-    <EmbeddedResource Include="Floaders\ESP32S2_Stub.json" />
-    <EmbeddedResource Include="Floaders\ESP32C2_Stub.json" />
-    <EmbeddedResource Include="Floaders\ESP32S3_Stub.json" />
-    <EmbeddedResource Include="Floaders\ESP32C3_Stub.json" />
-    <EmbeddedResource Include="Floaders\ESP32C5_Stub.json" />
-    <EmbeddedResource Include="Floaders\ESP32C6_Stub.json" />
-    <EmbeddedResource Include="Floaders\ESP32C61_Stub.json" />
-    <EmbeddedResource Include="Floaders\ESP8266_Stub.json" />
-    <EmbeddedResource Include="Floaders\BL616_Boot.bin" />
-    <EmbeddedResource Include="Floaders\BL616_Dts.bin" />
-    <EmbeddedResource Include="Floaders\GD32VW553_Stub.bin" />
-    <EmbeddedResource Include="Floaders\RTL8721DA_Stub.bin" />
-    <EmbeddedResource Include="Floaders\RTL8720E_Stub.bin" />
-    <EmbeddedResource Include="Floaders\RDA5981_Stub.bin" />
-    <EmbeddedResource Include="Floaders\RTL8710B_Stub.bin" />
-    <EmbeddedResource Include="Floaders\OPL1000A2_Stub.bin" />
-    <EmbeddedResource Include="Floaders\OPL1000A2_Stub_stage1.bin" />
-    <EmbeddedResource Include="Floaders\ECR6600_Stub.bin" />
-    <EmbeddedResource Include="Floaders\RTL8710C_Stub.bin" />
-    <EmbeddedResource Include="Floaders\RTL8196C_Stub.bin" />
-    <EmbeddedResource Include="Floaders\RTL8720D_Stub.bin" />
-    <EmbeddedResource Include="Floaders\LN8825_Stub.bin" />
-    <EmbeddedResource Include="Floaders\LN882H_Stub.bin" />
-    <EmbeddedResource Include="Floaders\TR6260_Stub.bin" />
-    <EmbeddedResource Include="Floaders\MT7697_Stub.bin" />
-    <None Include="packages.config" />
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
+    <EmbeddedResource Include="Floaders\*.bin" />
+    <EmbeddedResource Include="Floaders\*.json" />
   </ItemGroup>
-  <ItemGroup>
-    <Content Include="bk_icon.ico" />
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <Target Name="BeforeBuild">
+
+  <Target Name="GenerateBuildVersionFile" BeforeTargets="CoreCompile">
     <PropertyGroup>
       <!-- FLASHERVERSION is the GitHub run number in CI (e.g. 499) or a dotted version from build.bat (e.g. 1.0.0). -->
       <FlasherFileVersion Condition="'$(FLASHERVERSION)' != '' And $([System.Text.RegularExpressions.Regex]::IsMatch('$(FLASHERVERSION)', '^\d+$'))">1.0.$(FLASHERVERSION).0</FlasherFileVersion>
@@ -295,4 +45,5 @@
       <Output TaskParameter="OutputFile" ItemName="FileWrites" />
     </WriteCodeFragment>
   </Target>
+
 </Project>

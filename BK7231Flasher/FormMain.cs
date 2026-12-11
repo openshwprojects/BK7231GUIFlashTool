@@ -1,18 +1,17 @@
 
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.IO.Ports;
 using System.Linq;
-using System.Net.Configuration;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using MethodInvoker = System.Windows.Forms.MethodInvoker;
 
 namespace BK7231Flasher
 {
@@ -171,12 +170,6 @@ namespace BK7231Flasher
         {
             this.DragEnter += new DragEventHandler(Control_DragEnter);
             this.DragDrop += new DragEventHandler(Control_DragDrop);
-
-            var config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
-            var snsettings = (SettingsSection)config.GetSection("system.net/settings");
-            snsettings.HttpWebRequest.UseUnsafeHeaderParsing = true;
-            config.Save(ConfigurationSaveMode.Modified);
-            ConfigurationManager.RefreshSection("system.net/settings");
 
             buttonIPSaveResultToFile.Enabled = false;
             setIPDeviceButtonsState(false);
@@ -2043,7 +2036,7 @@ namespace BK7231Flasher
         private void genericLinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             LinkLabel ll = sender as LinkLabel;
-            System.Diagnostics.Process.Start(ll.Text);
+            Process.Start(new ProcessStartInfo(ll.Text) { UseShellExecute = true });
         }
 
         private void buttonEraseAll_Click(object sender, EventArgs e)
@@ -2096,7 +2089,7 @@ namespace BK7231Flasher
 
         private void linkLabel4_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            System.Diagnostics.Process.Start("https://openbekeniot.github.io/webapp/templateImporter.html");
+            Process.Start(new ProcessStartInfo("https://openbekeniot.github.io/webapp/templateImporter.html") { UseShellExecute = true });
         }
         FormOBKConfig formObkCfg;
         private void buttonChangeOBKSettings_Click(object sender, EventArgs e)
@@ -2226,7 +2219,7 @@ namespace BK7231Flasher
                 openPageMenuItem.Click += (s, args) =>
                 {
                     string url = selectedItem.SubItems[1].Text; 
-                    System.Diagnostics.Process.Start("http://"+url);
+                    Process.Start(new ProcessStartInfo("http://"+url) { UseShellExecute = true });
                 };
                 contextMenu.Items.Add(openPageMenuItem);
 
@@ -2439,7 +2432,7 @@ namespace BK7231Flasher
         }
         private void linkLabel5_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            System.Diagnostics.Process.Start("https://www.youtube.com/watch?v=WunlqIMAdgw");
+            Process.Start(new ProcessStartInfo("https://www.youtube.com/watch?v=WunlqIMAdgw") { UseShellExecute = true });
         }
 
         private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
