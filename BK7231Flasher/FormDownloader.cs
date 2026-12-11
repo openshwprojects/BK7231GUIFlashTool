@@ -538,7 +538,7 @@ namespace BK7231Flasher
                 linkLabel.Text = "Review enabled features for each platform";
                 linkLabel.LinkClicked += (s, e) =>
                 {
-                    System.Diagnostics.Process.Start(enabledFeaturesUrl);
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(enabledFeaturesUrl) { UseShellExecute = true });
                 };
 
                 FirmwareChoiceListItem defaultItem = null;

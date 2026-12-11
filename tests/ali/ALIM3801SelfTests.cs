@@ -763,7 +763,7 @@ internal static class ALIM3801SelfTests
     {
         using (var process = new Process())
         {
-            process.StartInfo = new ProcessStartInfo(typeof(ALIM3801Protocol).Assembly.Location, arguments)
+            process.StartInfo = new ProcessStartInfo("dotnet", "\"" + typeof(ALIM3801Protocol).Assembly.Location + "\" " + arguments)
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,

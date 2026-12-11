@@ -77,13 +77,13 @@ Per device flashing guides (NOTE: they may use obsolete flash tools, so always p
 
 See also our [youtube channel](https://www.youtube.com/@elektrodacom) and [forum](https://www.elektroda.com/)
 
-# Compiling and Running on Linux
+# Compiling
 
-It should be possible to compile and run this tool on Linux by using [Mono](https://www.mono-project.com/). Mono is an open-source implementation of the .NET Framework which is also sponsored by Microsoft.
+The tool targets .NET 11 (`net11.0-windows`, WinForms), so building requires the .NET 11 SDK on Windows:
 
-Once it's installed, you can compile this software by executing `msbuild` on the project directory. To execute the program, you can simply execute the following command:
+`dotnet build BK7231Flasher.slnx -c Release` (or just run `build.bat`)
 
-`mono BK7231Flasher/bin/debug/BK7231Flasher.exe`
+Running the tool requires the .NET 11 Desktop Runtime. The previous Linux/Mono build flow is no longer supported, and the `docker/` folder that powered it has been removed: a `net11.0-windows` WinForms app can only be built and run on Windows, so Docker is not needed anymore.
 
 Alternatively, you can use prebuilt release binary.
 
